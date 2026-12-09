@@ -199,3 +199,134 @@ document.addEventListener("DOMContentLoaded", () => {
 
     naytaTallennetutPyynnot();
 });
+
+document.addEventListener("DOMContentLoaded", () => {
+    const uutisetLista = document.getElementById("uutiset-lista");
+    const uutisetTila = document.getElementById("uutiset-tila");
+    if (!uutisetLista || !uutisetTila) return;
+
+    const UUTISLAHDE = "uutiset.json"; // Vaihda tarvittaessa uutispalvelun URL-osoitteeksi
+    const LUETUT_AVAIN = "kuivasjarvi_luetut_uutiset_v1";
+
+    // Muuntaa "2026-12-07" -> "7.12.2026"
+    function muotoilePaivamaara(isoPaiva) {
+        if (typeof isoPaiva !== "string") return "";
+        const osat = isoPaiva.split("-");
+        if (osat.length !== 3) return isoPaiva;
+
+        const vuosi = Number(osat[0]);
+        const kuukausi = Number(osat[1]);
+        const paiva = Number(osat[2]);
+
+        if (!vuosi || !kuukausi || !paiva) return isoPaiva;
+        return `${paiva}.${kuukausi}.${vuosi}`;
+    }
+
+    // Yksilöllinen tunniste uutiselle: jos uusi uutinen julkaistaan samalla id:llä mutta eri päivällä/otsikolla, se on lukematon
+    function teeUutisAvain(uutinen) {
+        return `${uutinen.id ?? ""}::${uutinen.pvm ?? ""}::${uutinen.otsikko ?? ""}`;
+    }
+
+    function haeLuetut() {
+        try {
+            const raaka = localStorage.getItem(LUETUT_AVAIN);
+            const lista = raaka ? JSON.parse(raaka) : [];
+            return Array.isArray(lista) ? lista : [];
+        } catch {
+            return [];
+        }
+    }
+
+    function tallennaLuetut(lista) {
+        try {
+            localStorage.setItem(LUETUT_AVAIN, JSON.stringify(lista));
+        } catch {
+            // Ohita tallennusvirhe (esim. yksityinen selaus), ettei sivu kaadu
+        }
+    }
+
+    function renderoiUutiset(uutiset) {
+        uutisetLista.textContent = "";
+        const luetut = new Set(haeLuetut());
+
+        // Uusimmat ensin päivämäärän mukaan ja enintään 3 tuoreinta
+        const kolmeTuoreinta = [...uutiset]
+            .sort((a, b) => String(b.pvm || "").localeCompare(String(a.pvm || "")))
+            .slice(0, 3);
+
+        if (kolmeTuoreinta.length === 0) {
+            uutisetTila.textContent = "Ei ajankohtaisia uutisia tällä hetkellä.";
+            return;
+        }
+
+        uutisetTila.textContent = "";
+
+        kolmeTuoreinta.forEach((uutinen) => {
+            const avain = teeUutisAvain(uutinen);
+            let onLuettu = luetut.has(avain);
+
+            const artikkeli = document.createElement("article");
+            artikkeli.className = "uutinen-kortti";
+            if (onLuettu) {
+                artikkeli.classList.add("on-luettu");
+            }
+
+            const pvmElementti = document.createElement("p");
+            pvmElementti.className = "uutinen-paiva";
+            pvmElementti.textContent = muotoilePaivamaara(uutinen.pvm);
+
+            const otsikkoElementti = document.createElement("h3");
+            otsikkoElementti.textContent = uutinen.otsikko ?? "";
+
+            const tekstiElementti = document.createElement("p");
+            tekstiElementti.textContent = uutinen.teksti ?? "";
+
+            const nappi = document.createElement("button");
+            nappi.type = "button";
+            nappi.className = "uutinen-nappi";
+            nappi.setAttribute("aria-pressed", String(onLuettu));
+            nappi.textContent = onLuettu ? "Merkitty luetuksi" : "Merkitse luetuksi";
+
+            nappi.addEventListener("click", () => {
+                onLuettu = !onLuettu;
+                const ajantasainen = new Set(haeLuetut());
+
+                if (onLuettu) {
+                    ajantasainen.add(avain);
+                    artikkeli.classList.add("on-luettu");
+                    nappi.textContent = "Merkitty luetuksi";
+                } else {
+                    ajantasainen.delete(avain);
+                    artikkeli.classList.remove("on-luettu");
+                    nappi.textContent = "Merkitse luetuksi";
+                }
+
+                nappi.setAttribute("aria-pressed", String(onLuettu));
+                tallennaLuetut(Array.from(ajantasainen));
+            });
+
+            artikkeli.append(pvmElementti, otsikkoElementti, tekstiElementti, nappi);
+            uutisetLista.appendChild(artikkeli);
+        });
+    }
+
+    async function lataaUutiset() {
+        try {
+            const vastaus = await fetch(UUTISLAHDE, { cache: "no-store" });
+            if (!vastaus.ok) {
+                throw new Error(`HTTP ${vastaus.status}`);
+            }
+            const data = await vastaus.json();
+            if (!Array.isArray(data)) {
+                throw new Error("Virheellinen uutismuoto");
+            }
+            renderoiUutiset(data);
+        } catch {
+            // Jos uutispalvelu on alhaalla, piilotetaan tyhjä uutislista eikä häiritä muuta sivua
+            uutisetLista.textContent = "";
+            uutisetTila.textContent = "Uutisia ei voida hakea juuri nyt.";
+        }
+    }
+
+    lataaUutiset();
+});
