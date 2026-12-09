@@ -201,8 +201,8 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 document.addEventListener("DOMContentLoaded", () => {
-    const ASIAKASNUMERO = "OMA_ASIAKASNUMERO"; // Vaihda oma asiakasnumerosi
-    const KANTA_URL = "https://ESIMERKKI-RAJAPINTA.fi"; // Vaihda rajapinnan perusosoite
+    const ASIAKASNUMERO = "16";
+    const KANTA_URL = "https://vectorsigma.org/briefer/api/v1";
 
     const itemsContainer = document.getElementById("sauna-lista");
     const customerContainer = document.getElementById("asiakas-tiedot");
@@ -255,6 +255,16 @@ document.addEventListener("DOMContentLoaded", () => {
         throw new Error("Haku epäonnistui usean yrityksen jälkeen.");
     }
 
+    // Muuntaa mahdollisen suhteellisen next-polun kokonaiseksi URL-osoitteeksi
+    function muodostaSeuraavaUrl(seuraava) {
+        if (typeof seuraava !== "string" || seuraava.trim() === "") return null;
+        try {
+            return new URL(seuraava, `${KANTA_URL}/`).href;
+        } catch {
+            return null;
+        }
+    }
+
     // 1. Asiakkaan tiedot /customer-päätepisteestä
     async function lataaAsiakastiedot() {
         if (!customerContainer) return;
@@ -271,7 +281,7 @@ document.addEventListener("DOMContentLoaded", () => {
             aukiolo.textContent = siistiTeksti(data.openingHours || data.aukioloajat, "Aukioloajat päivitetään pian.");
 
             customerContainer.append(otsikko, aukiolo);
-        } catch (virhe) {
+        } catch {
             customerContainer.textContent = "";
             const virheKappale = document.createElement("p");
             virheKappale.textContent = "Asiakastietoja ei saatu haettua juuri nyt.";
@@ -298,7 +308,7 @@ document.addEventListener("DOMContentLoaded", () => {
                   ? data.items
                   : [];
 
-            seuraavaUrl = data && typeof data.next === "string" && data.next.length > 0 ? data.next : null;
+            seuraavaUrl = muodostaSeuraavaUrl(data && data.next);
 
             kaikkiLadatutKohteet = lisaaOlemassaOleviin
                 ? [...kaikkiLadatutKohteet, ...uudetKohteet]
@@ -338,10 +348,10 @@ document.addEventListener("DOMContentLoaded", () => {
             if (kuvaOsoite) {
                 const img = document.createElement("img");
                 img.className = "laatikko-kuva";
-                img.src = kuvaOsoite; // Suhteellinen tai rajapinnasta saatu polku
+                img.src = kuvaOsoite;
                 img.alt = siistiTeksti(kohde.name || kohde.nimi, "Saunakuva");
                 img.addEventListener("error", () => {
-                    img.hidden = true; // Estää rikkinäisen kuvan symbolin
+                    img.hidden = true;
                 });
                 kortti.appendChild(img);
             }
@@ -356,7 +366,6 @@ document.addEventListener("DOMContentLoaded", () => {
             itemsContainer.appendChild(kortti);
         });
 
-        // Kutsu tässä E3:n omaa suodatus/lajittelu/tilarivi-päivitystäsi ladatuille korteille
         if (typeof window.paivitaE3Naytto === "function") {
             window.paivitaE3Naytto();
         } else if (statusElement) {
@@ -373,7 +382,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     if (itemsContainer) {
-        const alkuUrl = ${https://vectorsigma.org/briefer/api/v1}/items?customerId=${encodeURIComponent(16)};
+        const alkuUrl = `${KANTA_URL}/items?customerId=${encodeURIComponent(ASIAKASNUMERO)}`;
         lataaKohteet(alkuUrl, false);
     }
 
