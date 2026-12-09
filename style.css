@@ -128,3 +128,37 @@ nav a:hover {
 .site-footer a:hover {
     text-decoration: underline;
 }
+
+.uutinen-kortti {
+    background-color: #ffffff;
+    border: 1px solid #c8902e;
+    padding: 15px;
+    border-radius: 6px;
+    width: 260px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.uutinen-kortti.on-luettu {
+    opacity: 0.6;
+    background-color: #f7f3e8;
+}
+
+.uutinen-paiva {
+    font-size: 0.9rem;
+    font-weight: bold;
+    color: #1f3d2b;
+    margin: 0;
+}
+
+.uutinen-nappi {
+    margin-top: auto;
+    background-color: #1f3d2b;
+    color: #f7f3e8;
+    border: none;
+    border-radius: 4px;
+    padding: 8px 12px;
+    font-weight: bold;
+    cursor: pointer;
+}
