@@ -201,6 +201,187 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 document.addEventListener("DOMContentLoaded", () => {
+    const ASIAKASNUMERO = "OMA_ASIAKASNUMERO"; // Vaihda oma asiakasnumerosi
+    const KANTA_URL = "https://ESIMERKKI-RAJAPINTA.fi"; // Vaihda rajapinnan perusosoite
+
+    const itemsContainer = document.getElementById("sauna-lista");
+    const customerContainer = document.getElementById("asiakas-tiedot");
+    const statusElement = document.getElementById("tilarivi") || document.getElementById("uutiset-tila");
+    const naytaLisaaNappi = document.getElementById("nayta-lisaa");
+
+    let seuraavaUrl = null;
+    let kaikkiLadatutKohteet = [];
+
+    // Apufunktio: estää null / undefined -merkkijonot
+    function siistiTeksti(arvo, varateksti = "") {
+        if (arvo === null || arvo === undefined) return varateksti;
+        const merkkijono = String(arvo).trim();
+        if (merkkijono === "" || merkkijono.toLowerCase() === "null" || merkkijono.toLowerCase() === "undefined") {
+            return varateksti;
+        }
+        return merkkijono;
+    }
+
+    // Apufunktio: pieni viive millisekunteina (429-käsittelyyn)
+    function odota(ms) {
+        return new Promise((resolve) => setTimeout(resolve, ms));
+    }
+
+    // Hakee JSON-datan ja käsittelee 429 (Too Many Requests): odottaa -> yrittää uudelleen -> luovuttaa
+    async function haeJsonTurvallisesti(url, maxYrityksia = 3) {
+        let viiveMs = 1000;
+
+        for (let yritys = 1; yritys <= maxYrityksia; yritys++) {
+            const vastaus = await fetch(url, { cache: "no-store" });
+
+            if (vastaus.status === 429) {
+                if (yritys === maxYrityksia) {
+                    throw new Error("Palvelin on ruuhkautunut (429). Yritä myöhemmin uudelleen.");
+                }
+                const retryAfter = Number(vastaus.headers.get("Retry-After"));
+                const odotusAika = Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter * 1000 : viiveMs;
+                await odota(odotusAika);
+                viiveMs *= 2;
+                continue;
+            }
+
+            if (!vastaus.ok) {
+                throw new Error(`Haku epäonnistui (HTTP ${vastaus.status}).`);
+            }
+
+            return await vastaus.json();
+        }
+
+        throw new Error("Haku epäonnistui usean yrityksen jälkeen.");
+    }
+
+    // 1. Asiakkaan tiedot /customer-päätepisteestä
+    async function lataaAsiakastiedot() {
+        if (!customerContainer) return;
+
+        try {
+            const url = `${KANTA_URL}/customer?customerId=${encodeURIComponent(ASIAKASNUMERO)}`;
+            const data = await haeJsonTurvallisesti(url);
+
+            customerContainer.textContent = "";
+            const otsikko = document.createElement("h3");
+            otsikko.textContent = siistiTeksti(data.name || data.nimi, "Kuivasjärven Rantasaunat");
+
+            const aukiolo = document.createElement("p");
+            aukiolo.textContent = siistiTeksti(data.openingHours || data.aukioloajat, "Aukioloajat päivitetään pian.");
+
+            customerContainer.append(otsikko, aukiolo);
+        } catch (virhe) {
+            customerContainer.textContent = "";
+            const virheKappale = document.createElement("p");
+            virheKappale.textContent = "Asiakastietoja ei saatu haettua juuri nyt.";
+            customerContainer.appendChild(virheKappale);
+        }
+    }
+
+    // 2. Kohteiden haku /items-päätepisteestä + next-sivutus
+    async function lataaKohteet(url, lisaaOlemassaOleviin = false) {
+        if (!itemsContainer) return;
+
+        if (statusElement) {
+            statusElement.textContent = "Ladataan...";
+        }
+        if (naytaLisaaNappi) {
+            naytaLisaaNappi.hidden = true;
+        }
+
+        try {
+            const data = await haeJsonTurvallisesti(url);
+            const uudetKohteet = Array.isArray(data)
+                ? data
+                : Array.isArray(data.items)
+                  ? data.items
+                  : [];
+
+            seuraavaUrl = data && typeof data.next === "string" && data.next.length > 0 ? data.next : null;
+
+            kaikkiLadatutKohteet = lisaaOlemassaOleviin
+                ? [...kaikkiLadatutKohteet, ...uudetKohteet]
+                : uudetKohteet;
+
+            renderoiKohteet(kaikkiLadatutKohteet);
+
+            if (naytaLisaaNappi) {
+                naytaLisaaNappi.hidden = !seuraavaUrl;
+            }
+        } catch (virhe) {
+            if (!lisaaOlemassaOleviin) {
+                itemsContainer.textContent = "";
+            }
+            if (statusElement) {
+                statusElement.textContent = siistiTeksti(virhe.message, "Tietojen haku epäonnistui.");
+            }
+        }
+    }
+
+    function renderoiKohteet(kohteet) {
+        itemsContainer.textContent = "";
+
+        if (!Array.isArray(kohteet) || kohteet.length === 0) {
+            if (statusElement) {
+                statusElement.textContent = "Ei näytettäviä kohteita.";
+            }
+            return;
+        }
+
+        kohteet.forEach((kohde, indeksi) => {
+            const kortti = document.createElement("article");
+            kortti.className = "laatikko";
+            kortti.dataset.id = siistiTeksti(kohde.id, String(indeksi));
+
+            const kuvaOsoite = siistiTeksti(kohde.image || kohde.kuva);
+            if (kuvaOsoite) {
+                const img = document.createElement("img");
+                img.className = "laatikko-kuva";
+                img.src = kuvaOsoite; // Suhteellinen tai rajapinnasta saatu polku
+                img.alt = siistiTeksti(kohde.name || kohde.nimi, "Saunakuva");
+                img.addEventListener("error", () => {
+                    img.hidden = true; // Estää rikkinäisen kuvan symbolin
+                });
+                kortti.appendChild(img);
+            }
+
+            const nimi = document.createElement("h3");
+            nimi.textContent = siistiTeksti(kohde.name || kohde.nimi, "Nimetön kohde");
+
+            const kuvaus = document.createElement("p");
+            kuvaus.textContent = siistiTeksti(kohde.description || kohde.kuvaus, "");
+
+            kortti.append(nimi, kuvaus);
+            itemsContainer.appendChild(kortti);
+        });
+
+        // Kutsu tässä E3:n omaa suodatus/lajittelu/tilarivi-päivitystäsi ladatuille korteille
+        if (typeof window.paivitaE3Naytto === "function") {
+            window.paivitaE3Naytto();
+        } else if (statusElement) {
+            statusElement.textContent = `Näytetään ${kohteet.length} kohdetta`;
+        }
+    }
+
+    if (naytaLisaaNappi) {
+        naytaLisaaNappi.addEventListener("click", () => {
+            if (seuraavaUrl) {
+                lataaKohteet(seuraavaUrl, true);
+            }
+        });
+    }
+
+    if (itemsContainer) {
+        const alkuUrl = `${KANTA_URL}/items?customerId=${encodeURIComponent(ASIAKASNUMERO)}`;
+        lataaKohteet(alkuUrl, false);
+    }
+
+    lataaAsiakastiedot();
+});
+
+
+document.addEventListener("DOMContentLoaded", () => {
     const newsContainer = document.getElementById("news");
     const uutisetTila = document.getElementById("uutiset-tila");
     if (!newsContainer || !uutisetTila) return;
