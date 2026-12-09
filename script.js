@@ -1,10 +1,10 @@
 console.log("script.js ladattu");
 
 document.addEventListener("DOMContentLoaded", () => {
-    const ASIAKASNUMERO = "1";
+    const ASIAKASNUMERO = "16";
     const KANTA_URL = "https://vectorsigma.org/briefer/api/v1";
     const KIELI_PARAM = "lang=fi";
-    const UUTIS_URL = `${KANTA_URL}/items?customer=${encodeURIComponent(1)}&${KIELI_PARAM}&mode=normal`;
+    const UUTIS_URL = `${KANTA_URL}/items?customer=${encodeURIComponent(16)}&${KIELI_PARAM}&mode=normal`;
 
     // --- Yhteiset apufunktiot ---
     function siistiTeksti(arvo, varateksti = "") {
