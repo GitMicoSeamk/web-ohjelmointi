@@ -201,30 +201,35 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 document.addEventListener("DOMContentLoaded", () => {
-    const uutisetLista = document.getElementById("uutiset-lista");
+    const newsContainer = document.getElementById("news");
     const uutisetTila = document.getElementById("uutiset-tila");
-    if (!uutisetLista || !uutisetTila) return;
+    if (!newsContainer || !uutisetTila) return;
 
-    const UUTISLAHDE = "uutiset.json"; // Vaihda tarvittaessa uutispalvelun URL-osoitteeksi
-    const LUETUT_AVAIN = "kuivasjarvi_luetut_uutiset_v1";
+    const UUTISRAJAPINTA = "uutiset.json"; // Vaihda tarvittaessa rajapinnan URL-osoitteeksi
+    const LUETUT_AVAIN = "kuivasjarvi_luetut_uutiset_v2";
 
-    // Muuntaa "2026-12-07" -> "7.12.2026"
-    function muotoilePaivamaara(isoPaiva) {
-        if (typeof isoPaiva !== "string") return "";
-        const osat = isoPaiva.split("-");
-        if (osat.length !== 3) return isoPaiva;
+    // "2026-12-07" -> "7.12.2026"
+    function muotoilePaivamaara(pvm) {
+        if (typeof pvm !== "string") return "";
+        const puhtaat = pvm.trim().split("T")[0];
+        const osat = puhtaat.split("-");
+        if (osat.length !== 3) return pvm;
 
         const vuosi = Number(osat[0]);
         const kuukausi = Number(osat[1]);
         const paiva = Number(osat[2]);
 
-        if (!vuosi || !kuukausi || !paiva) return isoPaiva;
+        if (!vuosi || !kuukausi || !paiva) return pvm;
         return `${paiva}.${kuukausi}.${vuosi}`;
     }
 
-    // Yksilöllinen tunniste uutiselle: jos uusi uutinen julkaistaan samalla id:llä mutta eri päivällä/otsikolla, se on lukematon
+    // Tunniste, joka pysyy samana olemassa olevalla uutisella, mutta muuttuu uutisen päivittyessä/uudistuessa
     function teeUutisAvain(uutinen) {
-        return `${uutinen.id ?? ""}::${uutinen.pvm ?? ""}::${uutinen.otsikko ?? ""}`;
+        const id = uutinen.id ?? "";
+        const pvm = uutinen.pvm ?? uutinen.date ?? "";
+        const otsikko = uutinen.otsikko ?? uutinen.title ?? "";
+        const teksti = uutinen.teksti ?? uutinen.body ?? uutinen.content ?? "";
+        return `${String(id)}::${String(pvm)}::${String(otsikko)}::${String(teksti)}`;
     }
 
     function haeLuetut() {
@@ -241,90 +246,93 @@ document.addEventListener("DOMContentLoaded", () => {
         try {
             localStorage.setItem(LUETUT_AVAIN, JSON.stringify(lista));
         } catch {
-            // Ohita tallennusvirhe (esim. yksityinen selaus), ettei sivu kaadu
+            // Ohita tallennusvirhe, ettei sivu keskeydy
         }
     }
 
     function renderoiUutiset(uutiset) {
-        uutisetLista.textContent = "";
+        newsContainer.textContent = "";
         const luetut = new Set(haeLuetut());
 
-        // Uusimmat ensin päivämäärän mukaan ja enintään 3 tuoreinta
+        // Uusimmat ensin ja enintään 3 tuoreinta
         const kolmeTuoreinta = [...uutiset]
-            .sort((a, b) => String(b.pvm || "").localeCompare(String(a.pvm || "")))
+            .sort((a, b) => {
+                const pvmA = String(a.pvm ?? a.date ?? "");
+                const pvmB = String(b.pvm ?? b.date ?? "");
+                return pvmB.localeCompare(pvmA);
+            })
             .slice(0, 3);
 
         if (kolmeTuoreinta.length === 0) {
-            uutisetTila.textContent = "Ei ajankohtaisia uutisia tällä hetkellä.";
+            uutisetTila.textContent = "Ei uutisia näytettäväksi.";
             return;
         }
 
         uutisetTila.textContent = "";
 
         kolmeTuoreinta.forEach((uutinen) => {
+            const id = String(uutinen.id ?? "");
+            const pvm = uutinen.pvm ?? uutinen.date ?? "";
+            const otsikko = String(uutinen.otsikko ?? uutinen.title ?? "");
+            const teksti = String(uutinen.teksti ?? uutinen.body ?? uutinen.content ?? "");
             const avain = teeUutisAvain(uutinen);
+
             let onLuettu = luetut.has(avain);
 
             const artikkeli = document.createElement("article");
             artikkeli.className = "uutinen-kortti";
+            artikkeli.dataset.id = id;
             if (onLuettu) {
-                artikkeli.classList.add("on-luettu");
+                artikkeli.dataset.read = "true";
             }
 
             const pvmElementti = document.createElement("p");
             pvmElementti.className = "uutinen-paiva";
-            pvmElementti.textContent = muotoilePaivamaara(uutinen.pvm);
+            pvmElementti.textContent = muotoilePaivamaara(pvm);
 
             const otsikkoElementti = document.createElement("h3");
-            otsikkoElementti.textContent = uutinen.otsikko ?? "";
+            otsikkoElementti.textContent = otsikko;
 
             const tekstiElementti = document.createElement("p");
-            tekstiElementti.textContent = uutinen.teksti ?? "";
+            tekstiElementti.textContent = teksti;
 
             const nappi = document.createElement("button");
             nappi.type = "button";
             nappi.className = "uutinen-nappi";
             nappi.setAttribute("aria-pressed", String(onLuettu));
-            nappi.textContent = onLuettu ? "Merkitty luetuksi" : "Merkitse luetuksi";
+            nappi.textContent = onLuettu ? "Luettu" : "Merkitse luetuksi";
 
             nappi.addEventListener("click", () => {
-                onLuettu = !onLuettu;
+                onLuettu = true;
+                artikkeli.dataset.read = "true";
+                nappi.setAttribute("aria-pressed", "true");
+                nappi.textContent = "Luettu";
+
                 const ajantasainen = new Set(haeLuetut());
-
-                if (onLuettu) {
-                    ajantasainen.add(avain);
-                    artikkeli.classList.add("on-luettu");
-                    nappi.textContent = "Merkitty luetuksi";
-                } else {
-                    ajantasainen.delete(avain);
-                    artikkeli.classList.remove("on-luettu");
-                    nappi.textContent = "Merkitse luetuksi";
-                }
-
-                nappi.setAttribute("aria-pressed", String(onLuettu));
+                ajantasainen.add(avain);
                 tallennaLuetut(Array.from(ajantasainen));
             });
 
             artikkeli.append(pvmElementti, otsikkoElementti, tekstiElementti, nappi);
-            uutisetLista.appendChild(artikkeli);
+            newsContainer.appendChild(artikkeli);
         });
     }
 
     async function lataaUutiset() {
         try {
-            const vastaus = await fetch(UUTISLAHDE, { cache: "no-store" });
+            const vastaus = await fetch(UUTISRAJAPINTA, { cache: "no-store" });
             if (!vastaus.ok) {
                 throw new Error(`HTTP ${vastaus.status}`);
             }
             const data = await vastaus.json();
-            if (!Array.isArray(data)) {
-                throw new Error("Virheellinen uutismuoto");
+            const lista = Array.isArray(data) ? data : (Array.isArray(data.items) ? data.items : null);
+            if (!lista) {
+                throw new Error("Tuntematon rajapintamuoto");
             }
-            renderoiUutiset(data);
+            renderoiUutiset(lista);
         } catch {
-            // Jos uutispalvelu on alhaalla, piilotetaan tyhjä uutislista eikä häiritä muuta sivua
-            uutisetLista.textContent = "";
-            uutisetTila.textContent = "Uutisia ei voida hakea juuri nyt.";
+            newsContainer.textContent = "";
+            uutisetTila.textContent = "Uutisia ei ole saatavilla juuri nyt.";
         }
     }
 
