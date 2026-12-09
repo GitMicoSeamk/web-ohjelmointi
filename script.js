@@ -373,7 +373,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     if (itemsContainer) {
-        const alkuUrl = ${https://gitmicoseamk.github.io/web-ohjelmointi/}/items?customerId=${encodeURIComponent(16)};
+        const alkuUrl = ${https://vectorsigma.org/briefer/api/v1}/items?customerId=${encodeURIComponent(16)};
         lataaKohteet(alkuUrl, false);
     }
 
