@@ -1,0 +1,26 @@
+[
+  {
+    "id": "u1",
+    "pvm": "2026-12-07",
+    "otsikko": "Savusauna & rantasauna valmiina talvikauteen",
+    "teksti": "Lämmitämme saunat tuttuun tapaan iltaisin. Muista tarkistaa vapaat illat & varata ajoissa."
+  },
+  {
+    "id": "u2",
+    "pvm": "2026-12-02",
+    "otsikko": "Avantouinti & lämpimät löylyt",
+    "teksti": "Avanto on auki Kuivasjärvellä. Tervetuloa yksin tai porukalla."
+  },
+  {
+    "id": "u3",
+    "pvm": "2026-11-28",
+    "otsikko": "Mökkisauna pienemmälle seurueelle",
+    "teksti": "Rauhallinen vaihtoehto enintään 5 hengelle järven äärellä."
+  },
+  {
+    "id": "u4",
+    "pvm": "2026-11-20",
+    "otsikko": "Vanhempi uutinen",
+    "teksti": "Tämä neljäs uutinen ei näy, koska etusivulla näytetään vain kolme tuoreinta."
+  }
+]
