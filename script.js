@@ -373,7 +373,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     if (itemsContainer) {
-        const alkuUrl = `${KANTA_URL}/items?customerId=${encodeURIComponent(ASIAKASNUMERO)}`;
+        const alkuUrl = ${https://gitmicoseamk.github.io/web-ohjelmointi/}/items?customerId=${encodeURIComponent(16)};
         lataaKohteet(alkuUrl, false);
     }
 
