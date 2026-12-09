@@ -1,10 +1,10 @@
 console.log("script.js ladattu");
 
 document.addEventListener("DOMContentLoaded", () => {
-    const ASIAKASNUMERO = "16";
+    const ASIAKASNUMERO = "1";
     const KANTA_URL = "https://vectorsigma.org/briefer/api/v1";
-    const KYSELY_LISAT = "lang=fi&mode=normal";
-    const UUTIS_URL = `${KANTA_URL}/items?customer=${encodeURIComponent(ASIAKASNUMERO)}&${KYSELY_LISAT}`;
+    const KIELI_PARAM = "lang=fi";
+    const UUTIS_URL = `${KANTA_URL}/items?customer=${encodeURIComponent(16)}&${KIELI_PARAM}&mode=normal`;
 
     // --- Yhteiset apufunktiot ---
     function siistiTeksti(arvo, varateksti = "") {
@@ -257,7 +257,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (tilarivi) {
             tilarivi.textContent = "Ladataan...";
         }
-        const alkuItemsUrl = `${KANTA_URL}/items?customer=${encodeURIComponent(ASIAKASNUMERO)}&${KYSELY_LISAT}`;
+        const alkuItemsUrl = `${KANTA_URL}/items?customer=${encodeURIComponent(ASIAKASNUMERO)}&${KIELI_PARAM}`;
         lataaKohteet(alkuItemsUrl, false);
     }
 
@@ -270,7 +270,7 @@ document.addEventListener("DOMContentLoaded", () => {
         customerContainer.textContent = "Ladataan...";
 
         try {
-            const url = `${KANTA_URL}/customer?customer=${encodeURIComponent(ASIAKASNUMERO)}&${KYSELY_LISAT}`;
+            const url = `${KANTA_URL}/customer?customer=${encodeURIComponent(ASIAKASNUMERO)}&${KIELI_PARAM}`;
             const data = await haeJsonTurvallisesti(url);
 
             customerContainer.textContent = "";
@@ -301,283 +301,4 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function muotoilePaivamaara(pvm) {
         if (typeof pvm !== "string") return "";
-        const puhtaat = pvm.trim().split("T")[0];
-        const osat = puhtaat.split("-");
-        if (osat.length !== 3) return siistiTeksti(pvm);
-
-        const vuosi = Number(osat[0]);
-        const kuukausi = Number(osat[1]);
-        const paiva = Number(osat[2]);
-
-        if (!vuosi || !kuukausi || !paiva) return siistiTeksti(pvm);
-        return `${paiva}.${kuukausi}.${vuosi}`;
-    }
-
-    function teeUutisAvain(uutinen) {
-        const id = siistiTeksti(uutinen.id);
-        const pvm = siistiTeksti(uutinen.pvm ?? uutinen.date ?? uutinen.publishedAt);
-        const otsikko = siistiTeksti(uutinen.otsikko ?? uutinen.title ?? uutinen.name);
-        const teksti = siistiTeksti(
-            uutinen.teksti ?? uutinen.body ?? uutinen.content ?? uutinen.description
-        );
-        return `${id}::${pvm}::${otsikko}::${teksti}`;
-    }
-
-    function haeLuetut() {
-        try {
-            const raaka = localStorage.getItem(LUETUT_AVAIN);
-            const lista = raaka ? JSON.parse(raaka) : [];
-            return Array.isArray(lista) ? lista : [];
-        } catch {
-            return [];
-        }
-    }
-
-    function tallennaLuetut(lista) {
-        try {
-            localStorage.setItem(LUETUT_AVAIN, JSON.stringify(lista));
-        } catch {
-            // Ohita tallennusvirhe
-        }
-    }
-
-    function renderoiUutiset(uutiset) {
-        if (!newsContainer || !uutisetTila) return;
-        newsContainer.textContent = "";
-        const luetut = new Set(haeLuetut());
-
-        const kolmeTuoreinta = [...uutiset]
-            .sort((a, b) => {
-                const pvmA = String(a.pvm ?? a.date ?? a.publishedAt ?? "");
-                const pvmB = String(b.pvm ?? b.date ?? b.publishedAt ?? "");
-                return pvmB.localeCompare(pvmA);
-            })
-            .slice(0, 3);
-
-        if (kolmeTuoreinta.length === 0) {
-            uutisetTila.textContent = "Ei uutisia näytettäväksi.";
-            return;
-        }
-
-        uutisetTila.textContent = "";
-
-        kolmeTuoreinta.forEach((uutinen, idx) => {
-            const id = siistiTeksti(uutinen.id, String(idx));
-            const pvm = uutinen.pvm ?? uutinen.date ?? uutinen.publishedAt ?? "";
-            const otsikko = siistiTeksti(uutinen.otsikko ?? uutinen.title ?? uutinen.name, "Uutinen");
-            const teksti = siistiTeksti(
-                uutinen.teksti ?? uutinen.body ?? uutinen.content ?? uutinen.description,
-                ""
-            );
-            const avain = teeUutisAvain(uutinen);
-
-            let onLuettu = luetut.has(avain);
-
-            const artikkeli = document.createElement("article");
-            artikkeli.className = "uutinen-kortti";
-            artikkeli.dataset.id = id;
-            if (onLuettu) {
-                artikkeli.dataset.read = "true";
-            }
-
-            const pvmElementti = document.createElement("p");
-            pvmElementti.className = "uutinen-paiva";
-            pvmElementti.textContent = muotoilePaivamaara(pvm);
-
-            const otsikkoElementti = document.createElement("h3");
-            otsikkoElementti.textContent = otsikko;
-
-            const tekstiElementti = document.createElement("p");
-            tekstiElementti.textContent = teksti;
-
-            const nappi = document.createElement("button");
-            nappi.type = "button";
-            nappi.className = "uutinen-nappi";
-            nappi.setAttribute("aria-pressed", String(onLuettu));
-            nappi.textContent = onLuettu ? "Luettu" : "Merkitse luetuksi";
-
-            nappi.addEventListener("click", () => {
-                onLuettu = true;
-                artikkeli.dataset.read = "true";
-                nappi.setAttribute("aria-pressed", "true");
-                nappi.textContent = "Luettu";
-
-                const ajantasainen = new Set(haeLuetut());
-                ajantasainen.add(avain);
-                tallennaLuetut(Array.from(ajantasainen));
-            });
-
-            artikkeli.append(pvmElementti, otsikkoElementti, tekstiElementti, nappi);
-            newsContainer.appendChild(artikkeli);
-        });
-    }
-
-    async function lataaUutiset() {
-        if (!newsContainer || !uutisetTila) return;
-        uutisetTila.textContent = "Ladataan...";
-
-        try {
-            const data = await haeJsonTurvallisesti(UUTIS_URL);
-            const lista = Array.isArray(data)
-                ? data
-                : Array.isArray(data.items)
-                  ? data.items
-                  : Array.isArray(data.news)
-                    ? data.news
-                    : null;
-
-            if (!lista) {
-                throw new Error("Tuntematon rajapintamuoto");
-            }
-            renderoiUutiset(lista);
-        } catch {
-            newsContainer.textContent = "";
-            uutisetTila.textContent = "Uutisia ei ole saatavilla juuri nyt.";
-        }
-    }
-
-    lataaUutiset();
-
-    // --- 4. Varauslomake (localStorage) ---
-    const lomake = document.getElementById("varauslomake");
-    if (lomake) {
-        const tallennusAvain = "kuivasjarvi_varauspyynnot_v1";
-
-        const nimiInput = document.getElementById("nimi");
-        const puhelinInput = document.getElementById("puhelin");
-        const saunaSelect = document.getElementById("sauna");
-        const iltaInput = document.getElementById("ilta");
-        const viestiInput = document.getElementById("viesti");
-
-        const virheNimi = document.getElementById("virhe-nimi");
-        const virhePuhelin = document.getElementById("virhe-puhelin");
-        const virheSauna = document.getElementById("virhe-sauna");
-        const virheIlta = document.getElementById("virhe-ilta");
-        const lomakeTila = document.getElementById("lomake-tila");
-
-        const listaElementti = document.getElementById("tallennetut-pyynnot");
-        const tyhjennaNappi = document.getElementById("tyhjenna-pyynnot");
-
-        function haePyynnot() {
-            try {
-                const raaka = localStorage.getItem(tallennusAvain);
-                const parsed = raaka ? JSON.parse(raaka) : [];
-                return Array.isArray(parsed) ? parsed : [];
-            } catch {
-                return [];
-            }
-        }
-
-        function tallennaPyynnot(pyynnot) {
-            try {
-                localStorage.setItem(tallennusAvain, JSON.stringify(pyynnot));
-            } catch {
-                // Ohita tallennusvirhe
-            }
-        }
-
-        function naytaTallennetutPyynnot() {
-            if (!listaElementti) return;
-            const pyynnot = haePyynnot();
-            listaElementti.textContent = "";
-
-            if (pyynnot.length === 0) {
-                const tyhjaLi = document.createElement("li");
-                tyhjaLi.textContent = "Ei vielä tallennettuja varauspyyntöjä.";
-                listaElementti.appendChild(tyhjaLi);
-                return;
-            }
-
-            pyynnot.forEach((pyynto) => {
-                const li = document.createElement("li");
-                const lisatietoTeksti = pyynto.viesti ? ` – Lisätiedot: ${pyynto.viesti}` : "";
-                li.textContent = `${pyynto.ilta} | ${pyynto.sauna} | ${pyynto.nimi} (${pyynto.puhelin})${lisatietoTeksti}`;
-                listaElementti.appendChild(li);
-            });
-        }
-
-        function tyhjennaVirheet() {
-            if (virheNimi) virheNimi.textContent = "";
-            if (virhePuhelin) virhePuhelin.textContent = "";
-            if (virheSauna) virheSauna.textContent = "";
-            if (virheIlta) virheIlta.textContent = "";
-            if (lomakeTila) lomakeTila.textContent = "";
-        }
-
-        lomake.addEventListener("submit", (event) => {
-            event.preventDefault();
-            tyhjennaVirheet();
-
-            const nimi = nimiInput ? nimiInput.value.trim() : "";
-            const puhelin = puhelinInput ? puhelinInput.value.trim() : "";
-            const sauna = saunaSelect ? saunaSelect.value : "";
-            const ilta = iltaInput ? iltaInput.value : "";
-            const viesti = viestiInput ? viestiInput.value.trim() : "";
-
-            const puhelinNumerot = puhelin.replace(/[^\d+]/g, "");
-            let ensimmainenVirheKentta = null;
-
-            if (nimi.length < 2) {
-                if (virheNimi) virheNimi.textContent = "Syötä nimesi (vähintään 2 merkkiä).";
-                ensimmainenVirheKentta = ensimmainenVirheKentta || nimiInput;
-            }
-
-            if (puhelinNumerot.length < 7) {
-                if (virhePuhelin) {
-                    virhePuhelin.textContent = "Syötä kelvollinen puhelinnumero (vähintään 7 numeroa).";
-                }
-                ensimmainenVirheKentta = ensimmainenVirheKentta || puhelinInput;
-            }
-
-            if (!sauna) {
-                if (virheSauna) virheSauna.textContent = "Valitse listalta sauna.";
-                ensimmainenVirheKentta = ensimmainenVirheKentta || saunaSelect;
-            }
-
-            if (!ilta) {
-                if (virheIlta) virheIlta.textContent = "Valitse ilta päivämääräkentästä.";
-                ensimmainenVirheKentta = ensimmainenVirheKentta || iltaInput;
-            }
-
-            if (ensimmainenVirheKentta) {
-                if (lomakeTila) {
-                    lomakeTila.textContent = "Tarkista korostetut kentät ennen lähettämistä.";
-                }
-                ensimmainenVirheKentta.focus();
-                return;
-            }
-
-            const uusiPyynto = {
-                nimi,
-                puhelin,
-                sauna,
-                ilta,
-                viesti,
-                tallennettu: new Date().toISOString()
-            };
-
-            const olemassaOlevat = haePyynnot();
-            olemassaOlevat.unshift(uusiPyynto);
-            tallennaPyynnot(olemassaOlevat);
-            naytaTallennetutPyynnot();
-
-            lomake.reset();
-            if (lomakeTila) {
-                lomakeTila.textContent =
-                    "Varauspyyntö on valmis ja tallennettu selaimeen. Vahvistamme varauksen puhelimitse.";
-            }
-        });
-
-        if (tyhjennaNappi) {
-            tyhjennaNappi.addEventListener("click", () => {
-                localStorage.removeItem(tallennusAvain);
-                naytaTallennetutPyynnot();
-                if (lomakeTila) {
-                    lomakeTila.textContent = "Tallennetut varauspyynnöt on tyhjennetty.";
-                }
-            });
-        }
-
-        naytaTallennetutPyynnot();
-    }
-});
+        const puht
