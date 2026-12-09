@@ -140,8 +140,8 @@ nav a:hover {
     gap: 8px;
 }
 
-.uutinen-kortti.on-luettu {
-    opacity: 0.6;
+.uutinen-kortti[data-read="true"] {
+    opacity: 0.55;
     background-color: #f7f3e8;
 }
 
