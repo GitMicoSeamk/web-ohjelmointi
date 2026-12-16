@@ -34,13 +34,11 @@ body {
   color: var(--text-main);
   font-family: var(--font-sans);
   margin: 0;
-  padding: var(--space-md);
+  padding: 0;
 }
 
-h1, h2, h3 {
-  font-family: var(--font-heading);
-  margin-top: 0;
-  margin-bottom: var(--space-sm);
+h1, h2, h3, p, a, span, li {
+  color: inherit;
 }
 
 section, article, .card, .laatikko {
