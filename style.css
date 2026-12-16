@@ -374,3 +374,48 @@ nav a:hover {
     font-weight: bold;
     margin-bottom: var(--spacing-xs);
     color: var(--color-ink-dark);
+}
+
+.lomake-kentta {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid var(--color-accent-gold);
+    border-radius: 4px;
+    box-sizing: border-box;
+}
+
+.lomake-valinta {
+    background-color: var(--color-bg-light);
+    color: var(--color-ink-dark);
+}
+
+.virhe-teksti {
+    margin: var(--spacing-xs) 0 0 0;
+    font-weight: bold;
+    color: var(--color-ink-error);
+}
+
+.lomake-tila-teksti {
+    margin: var(--spacing-xs) 0 0 0;
+    font-weight: bold;
+}
+
+.tallennetut-osio {
+    margin-top: 35px;
+}
+
+.tallennetut-kortti {
+    background-color: var(--color-bg-light);
+    border: 1px solid var(--color-accent-gold);
+    padding: var(--spacing-lg);
+    border-radius: 6px;
+}
+
+.tallennetut-lista {
+    line-height: 1.7;
+    margin-top: 0;
+}
+
+.yhteystiedot-osio {
+    margin-top: var(--spacing-xl);
+}
