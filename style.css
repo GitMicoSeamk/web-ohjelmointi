@@ -23,12 +23,27 @@
 }
 
 /* Dark mode -tokenit (light mode pysyy oletuksena ennallaan) */
-:root[data-theme="dark"] {
-    --color-bg-light: #18261e;
-    --color-bg-warm: #101914;
-    --color-ink-dark: #f2efe6;
-    --color-ink-error: #ffb48a;
-    --color-accent-gold: #d99b38;
+/* Tumman tilan yläpalkki ja navigaatio */
+:root[data-theme="dark"] .site-header {
+    background-color: #16241c;
+    color: var(--color-ink-dark);
+}
+
+:root[data-theme="dark"] .site-header h1 {
+    color: var(--color-ink-dark);
+}
+
+:root[data-theme="dark"] .tagline {
+    color: var(--color-accent-gold);
+}
+
+:root[data-theme="dark"] nav a {
+    color: var(--color-ink-dark);
+}
+
+:root[data-theme="dark"] nav a:hover {
+    background-color: var(--color-accent-gold);
+    color: #101914;
 }
 
 /* Yleiset tyylit */
