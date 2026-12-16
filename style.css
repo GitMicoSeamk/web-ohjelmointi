@@ -162,3 +162,25 @@ nav a:hover {
     font-weight: bold;
     cursor: pointer;
 }
+.kuva-nosto {
+    text-align: center;
+    margin: 30px 0;
+}
+
+.kuva-kehys {
+    margin: 0;
+}
+
+.rantamaisema-kuva {
+    max-width: 100%;
+    height: auto;
+    border-radius: 6px;
+    border: 1px solid #c8902e;
+}
+
+.kuva-teksti {
+    font-style: italic;
+    font-size: 0.9rem;
+    margin-top: 8px;
+    color: #1f3d2b;
+}
