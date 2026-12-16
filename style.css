@@ -1,8 +1,33 @@
+:root {
+    /* Värit (colour / color) */
+    --color-bg-light: #ffffff;
+    --color-bg-warm: #f7f3e8;
+    --color-ink-dark: #1f3d2b;
+    --color-ink-error: #7a2e00;
+    --color-accent-gold: #c8902e;
+
+    /* Fontit (font) */
+    --font-sans: Arial, sans-serif;
+    --font-size-base: 1rem;
+    --font-size-sm: 0.9rem;
+    --font-size-md: 0.95rem;
+    --font-size-lg: 1.1rem;
+    --font-size-xl: 2rem;
+
+    /* Välit (spacing) */
+    --spacing-xs: 5px;
+    --spacing-sm: 8px;
+    --spacing-md: 15px;
+    --spacing-lg: 20px;
+    --spacing-xl: 40px;
+}
+
 /* Yleiset tyylit */
 body {
-    background-color: #f7f3e8;
-    color: #1f3d2b;
-    font-family: Arial, sans-serif;
+    background-color: var(--color-bg-warm);
+    color: var(--color-ink-dark);
+    font-family: var(--font-sans);
+    font-size: var(--font-size-base);
     margin: 0;
     padding: 0;
     line-height: 1.6;
@@ -10,22 +35,22 @@ body {
 
 /* Yläpalkki ja navigaatio */
 .site-header {
-    background-color: #1f3d2b;
-    color: #f7f3e8;
-    padding: 20px;
+    background-color: var(--color-ink-dark);
+    color: var(--color-bg-warm);
+    padding: var(--spacing-lg);
     text-align: center;
-    border-bottom: 4px solid #c8902e;
+    border-bottom: 4px solid var(--color-accent-gold);
 }
 
 .site-header h1 {
-    margin: 0 0 5px 0;
-    color: #f7f3e8;
+    margin: 0 0 var(--spacing-xs) 0;
+    color: var(--color-bg-warm);
 }
 
 .tagline {
-    margin: 0 0 15px 0;
+    margin: 0 0 var(--spacing-md) 0;
     font-style: italic;
-    color: #c8902e;
+    color: var(--color-accent-gold);
 }
 
 nav ul {
@@ -39,45 +64,45 @@ nav ul {
 }
 
 nav a {
-    color: #f7f3e8;
+    color: var(--color-bg-warm);
     text-decoration: none;
     font-weight: bold;
-    padding: 8px 14px;
+    padding: var(--spacing-sm) 14px;
     border-radius: 4px;
     transition: background-color 0.2s;
 }
 
 nav a:hover {
-    background-color: #c8902e;
-    color: #1f3d2b;
+    background-color: var(--color-accent-gold);
+    color: var(--color-ink-dark);
 }
 
 /* Sivun banneri */
 .page-banner {
-    background-color: #1f3d2b;
-    color: #f7f3e8;
-    background-image: linear-gradient(rgba(31, 61, 43, 0.8), rgba(31, 61, 43, 0.8)), url('images/rantamaisema.jpg'); /* Voit lisätä taustakuvan tai poistaa linear-gradientin jos haluat pelkän värin */
+    background-color: var(--color-ink-dark);
+    color: var(--color-bg-warm);
+    background-image: linear-gradient(rgba(31, 61, 43, 0.8), rgba(31, 61, 43, 0.8)), url('images/rantamaisema.jpg');
     background-size: cover;
     background-position: center;
-    padding: 40px 20px;
+    padding: var(--spacing-xl) var(--spacing-lg);
     text-align: center;
-    border-bottom: 2px solid #c8902e;
+    border-bottom: 2px solid var(--color-accent-gold);
 }
 
 .page-banner h2 {
     margin: 0 0 10px 0;
-    color: #c8902e;
-    font-size: 2rem;
+    color: var(--color-accent-gold);
+    font-size: var(--font-size-xl);
 }
 
 .page-banner p {
     margin: 0;
-    font-size: 1.1rem;
+    font-size: var(--font-size-lg);
 }
 
 /* Pääsisällön alue */
 .site-main {
-    padding: 30px 20px;
+    padding: 30px var(--spacing-lg);
     max-width: 900px;
     margin: 0 auto;
 }
@@ -85,16 +110,16 @@ nav a:hover {
 /* Varmista että laatikot ovat joustavia ja pitävät sisällöllään saman muodon */
 .laatikot {
     display: flex;
-    gap: 20px;
+    gap: var(--spacing-lg);
     justify-content: center;
     flex-wrap: wrap;
-    margin: 20px 0;
+    margin: var(--spacing-lg) 0;
 }
 
 .laatikko {
-    background-color: #ffffff;
-    border: 1px solid #c8902e;
-    padding: 15px;
+    background-color: var(--color-bg-light);
+    border: 1px solid var(--color-accent-gold);
+    padding: var(--spacing-md);
     border-radius: 6px;
     width: 250px;
     display: flex;
@@ -103,25 +128,25 @@ nav a:hover {
 
 /* KORJATTU KUVIEN TYYLI: Pakottaa kuvat asettumaan siististi laatikon sisään */
 .laatikko img.laatikko-kuva {
-    width: calc(100% + 30px); /* Kasvattaa kuvan leveyden yli paddingien */
-    height: 140px;            /* Kiinteä korkeus, jotta kuvat ovat saman kokoisia */
-    object-fit: cover;        /* Leikkaa kuvaa fiksusti, ettei se veny */
-    margin: -15px -15px 15px -15px; /* Nollaa laatikon sisäreunukset, jotta kuva osuu reunoihin asti */
-    border-radius: 5px 5px 0 0;  /* Pyöristää vain yläkulmat */
+    width: calc(100% + 30px);
+    height: 140px;
+    object-fit: cover;
+    margin: -15px -15px var(--spacing-md) -15px;
+    border-radius: 5px 5px 0 0;
 }
 
 /* Alapalkki */
 .site-footer {
     text-align: center;
     padding: 25px;
-    background-color: #1f3d2b;
-    color: #f7f3e8;
+    background-color: var(--color-ink-dark);
+    color: var(--color-bg-warm);
     margin-top: 50px;
-    border-top: 4px solid #c8902e;
+    border-top: 4px solid var(--color-accent-gold);
 }
 
 .site-footer a {
-    color: #c8902e;
+    color: var(--color-accent-gold);
     text-decoration: none;
 }
 
@@ -130,38 +155,39 @@ nav a:hover {
 }
 
 .uutinen-kortti {
-    background-color: #ffffff;
-    border: 1px solid #c8902e;
-    padding: 15px;
+    background-color: var(--color-bg-light);
+    border: 1px solid var(--color-accent-gold);
+    padding: var(--spacing-md);
     border-radius: 6px;
     width: 260px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--spacing-sm);
 }
 
 .uutinen-kortti[data-read="true"] {
     opacity: 0.55;
-    background-color: #f7f3e8;
+    background-color: var(--color-bg-warm);
 }
 
 .uutinen-paiva {
-    font-size: 0.9rem;
+    font-size: var(--font-size-sm);
     font-weight: bold;
-    color: #1f3d2b;
+    color: var(--color-ink-dark);
     margin: 0;
 }
 
 .uutinen-nappi {
     margin-top: auto;
-    background-color: #1f3d2b;
-    color: #f7f3e8;
+    background-color: var(--color-ink-dark);
+    color: var(--color-bg-warm);
     border: none;
     border-radius: 4px;
-    padding: 8px 12px;
+    padding: var(--spacing-sm) 12px;
     font-weight: bold;
     cursor: pointer;
 }
+
 .site-main .kuva-nosto {
     text-align: center;
     margin: 24px 0;
@@ -180,25 +206,26 @@ nav a:hover {
     height: auto;
     object-fit: cover;
     border-radius: 6px;
-    border: 1px solid #c8902e;
+    border: 1px solid var(--color-accent-gold);
 }
 
 .site-main .kuva-teksti {
     font-style: italic;
-    font-size: 0.9rem;
-    margin-top: 8px;
-    color: #1f3d2b;
+    font-size: var(--font-size-sm);
+    margin-top: var(--spacing-sm);
+    color: var(--color-ink-dark);
 }
+
 /* listing.html -suodatinpalkki ja vapaat illat */
 .suodatin-palkki {
-    background-color: #ffffff;
-    border: 1px solid #c8902e;
-    padding: 15px;
+    background-color: var(--color-bg-light);
+    border: 1px solid var(--color-accent-gold);
+    padding: var(--spacing-md);
     border-radius: 6px;
-    margin-bottom: 15px;
+    margin-bottom: var(--spacing-md);
     display: flex;
     flex-wrap: wrap;
-    gap: 15px;
+    gap: var(--spacing-md);
     align-items: end;
 }
 
@@ -217,26 +244,26 @@ nav a:hover {
 .suodatin-otsikko {
     display: block;
     font-weight: bold;
-    margin-bottom: 5px;
+    margin-bottom: var(--spacing-xs);
 }
 
 .suodatin-syote,
 .suodatin-valinta {
     width: 100%;
-    padding: 8px;
-    border: 1px solid #c8902e;
+    padding: var(--spacing-sm);
+    border: 1px solid var(--color-accent-gold);
     border-radius: 4px;
     box-sizing: border-box;
 }
 
 .suodatin-valinta {
-    background-color: #ffffff;
-    color: #1f3d2b;
+    background-color: var(--color-bg-light);
+    color: var(--color-ink-dark);
 }
 
 .nollaa-painike {
-    background-color: #1f3d2b;
-    color: #f7f3e8;
+    background-color: var(--color-ink-dark);
+    color: var(--color-bg-warm);
     padding: 9px 14px;
     border: none;
     border-radius: 4px;
@@ -246,24 +273,24 @@ nav a:hover {
 
 .tilarivi-teksti {
     font-weight: bold;
-    margin: 10px 0 20px 0;
+    margin: 10px 0 var(--spacing-lg) 0;
 }
 
 .vapaat-illat-osio {
-    margin-top: 40px;
+    margin-top: var(--spacing-xl);
 }
 
 .vapaat-illat-kortti {
-    background-color: #ffffff;
-    border: 1px solid #c8902e;
-    padding: 20px;
+    background-color: var(--color-bg-light);
+    border: 1px solid var(--color-accent-gold);
+    padding: var(--spacing-lg);
     border-radius: 6px;
-    margin-top: 15px;
+    margin-top: var(--spacing-md);
 }
 
 .vapaat-illat-otsikko {
     margin-top: 0;
-    color: #1f3d2b;
+    color: var(--color-ink-dark);
 }
 
 .vapaat-illat-lista {
@@ -272,17 +299,18 @@ nav a:hover {
 
 .vapaat-illat-cta {
     margin-bottom: 0;
-    font-size: 0.95rem;
+    font-size: var(--font-size-md);
 }
+
 /* contact.html -popover, varauslomake ja tallennetut pyynnöt */
 .popover-lohko {
-    margin: 15px 0;
+    margin: var(--spacing-md) 0;
 }
 
 .popover-avaaja {
-    background-color: #ffffff;
-    color: #1f3d2b;
-    border: 2px solid #c8902e;
+    background-color: var(--color-bg-light);
+    color: var(--color-ink-dark);
+    border: 2px solid var(--color-accent-gold);
     padding: 9px 14px;
     border-radius: 4px;
     font-weight: bold;
@@ -290,9 +318,9 @@ nav a:hover {
 }
 
 .varaus-popover-ikkuna {
-    background-color: #f7f3e8;
-    color: #1f3d2b;
-    border: 2px solid #1f3d2b;
+    background-color: var(--color-bg-warm);
+    color: var(--color-ink-dark);
+    border: 2px solid var(--color-ink-dark);
     border-radius: 6px;
     padding: 18px;
     max-width: 420px;
@@ -301,7 +329,7 @@ nav a:hover {
 
 .popover-otsikko {
     margin-top: 0;
-    color: #1f3d2b;
+    color: var(--color-ink-dark);
 }
 
 .popover-kappale-alku {
@@ -313,9 +341,9 @@ nav a:hover {
 }
 
 .tumma-painike {
-    background-color: #1f3d2b;
-    color: #f7f3e8;
-    padding: 8px 14px;
+    background-color: var(--color-ink-dark);
+    color: var(--color-bg-warm);
+    padding: var(--spacing-sm) 14px;
     border: none;
     border-radius: 4px;
     font-weight: bold;
@@ -323,71 +351,26 @@ nav a:hover {
 }
 
 .lomake-laheta {
-    padding: 12px 20px;
-    font-size: 1rem;
+    padding: 12px var(--spacing-lg);
+    font-size: var(--font-size-base);
 }
 
 .lomake-kortti {
-    background-color: #ffffff;
-    border: 1px solid #c8902e;
+    background-color: var(--color-bg-light);
+    border: 1px solid var(--color-accent-gold);
     padding: 25px;
     border-radius: 6px;
-    margin-top: 15px;
+    margin-top: var(--spacing-md);
 }
 
 .varauslomake-rakenne {
     display: flex;
     flex-direction: column;
-    gap: 15px;
+    gap: var(--spacing-md);
 }
 
 .lomake-otsikko {
     display: block;
     font-weight: bold;
-    margin-bottom: 5px;
-    color: #1f3d2b;
-}
-
-.lomake-kentta {
-    width: 100%;
-    padding: 10px;
-    border: 1px solid #c8902e;
-    border-radius: 4px;
-    box-sizing: border-box;
-}
-
-.lomake-valinta {
-    background-color: #ffffff;
-    color: #1f3d2b;
-}
-
-.virhe-teksti {
-    margin: 5px 0 0 0;
-    font-weight: bold;
-    color: #7a2e00;
-}
-
-.lomake-tila-teksti {
-    margin: 5px 0 0 0;
-    font-weight: bold;
-}
-
-.tallennetut-osio {
-    margin-top: 35px;
-}
-
-.tallennetut-kortti {
-    background-color: #ffffff;
-    border: 1px solid #c8902e;
-    padding: 20px;
-    border-radius: 6px;
-}
-
-.tallennetut-lista {
-    line-height: 1.7;
-    margin-top: 0;
-}
-
-.yhteystiedot-osio {
-    margin-top: 40px;
-}
+    margin-bottom: var(--spacing-xs);
+    color: var(--color-ink-dark);
