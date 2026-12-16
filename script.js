@@ -1,30 +1,6 @@
 console.log("script.js ladattu");
 
-document.addEventListener("DOMContentLoaded", () => {
-    const ASIAKASNUMERO = "6";
-    const KANTA_URL = "https://vectorsigma.org/briefer/api/v1";
-    const KIELI_PARAM = "lang=fi";
-    const UUTIS_URL = `${KANTA_URL}/items?customer=${encodeURIComponent(6)}&${KIELI_PARAM}&mode=normal`;
-
-    // --- Yhteiset apufunktiot ---
-    function siistiTeksti(arvo, varateksti = "") {
-        if (arvo === null || arvo === undefined) return varateksti;
-        const merkkijono = String(arvo).trim();
-        if (
-            merkkijono === "" ||
-            merkkijono.toLowerCase() === "null" ||
-            merkkijono.toLowerCase() === "undefined"
-        ) {
-            return varateksti;
-        }
-        return merkkijono;
-    }
-
-    function odota(ms) {
-        return new Promise((resolve) => setTimeout(resolve, ms));
-    }
-
-    const TEEMA_AVAIN = "rantasaunat-teema";
+const TEEMA_AVAIN = "rantasaunat-teema";
 
 function asetaTeema(teema) {
     const onTumma = teema === "dark";
@@ -43,18 +19,39 @@ function asetaTeema(teema) {
     }
 }
 
-const tallennettuTeema = localStorage.getItem(TEEMA_AVAIN) || "light";
-asetaTeema(tallennettuTeema);
+asetaTeema(localStorage.getItem(TEEMA_AVAIN) || "light");
 
 document.addEventListener("DOMContentLoaded", () => {
-    const nappi = document.getElementById("teema-nappi");
-    if (nappi) {
-        nappi.addEventListener("click", () => {
+    const ASIAKASNUMERO = "6";
+    const KANTA_URL = "https://vectorsigma.org/briefer/api/v1";
+    const KIELI_PARAM = "lang=fi";
+    const UUTIS_URL = `${KANTA_URL}/items?customer=${encodeURIComponent(6)}&${KIELI_PARAM}&mode=normal`;
+
+    const teemaNappi = document.getElementById("teema-nappi");
+    if (teemaNappi) {
+        teemaNappi.addEventListener("click", () => {
             const nykyinenOnTumma = document.documentElement.getAttribute("data-theme") === "dark";
             asetaTeema(nykyinenOnTumma ? "light" : "dark");
         });
     }
-});
+
+    // --- Yhteiset apufunktiot ---
+    function siistiTeksti(arvo, varateksti = "") {
+        if (arvo === null || arvo === undefined) return varateksti;
+        const merkkijono = String(arvo).trim();
+        if (
+            merkkijono === "" ||
+            merkkijono.toLowerCase() === "null" ||
+            merkkijono.toLowerCase() === "undefined"
+        ) {
+            return varateksti;
+        }
+        return merkkijono;
+    }
+
+    function odota(ms) {
+        return new Promise((resolve) => setTimeout(resolve, ms));
+    }
 
     // Hakee JSON-datan ja käsittelee 429 (Too Many Requests): odottaa -> yrittää uudelleen -> luovuttaa
     async function haeJsonTurvallisesti(url, maxYrityksia = 3) {
@@ -333,7 +330,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function muotoilePaivamaara(pvm) {
         if (typeof pvm !== "string") return "";
-const puhtaat = pvm.trim().split("T")[0];
+        const puhtaat = pvm.trim().split("T")[0];
         const osat = puhtaat.split("-");
         if (osat.length !== 3) return siistiTeksti(pvm);
 
