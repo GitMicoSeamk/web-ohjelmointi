@@ -274,3 +274,120 @@ nav a:hover {
     margin-bottom: 0;
     font-size: 0.95rem;
 }
+/* contact.html -popover, varauslomake ja tallennetut pyynnöt */
+.popover-lohko {
+    margin: 15px 0;
+}
+
+.popover-avaaja {
+    background-color: #ffffff;
+    color: #1f3d2b;
+    border: 2px solid #c8902e;
+    padding: 9px 14px;
+    border-radius: 4px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.varaus-popover-ikkuna {
+    background-color: #f7f3e8;
+    color: #1f3d2b;
+    border: 2px solid #1f3d2b;
+    border-radius: 6px;
+    padding: 18px;
+    max-width: 420px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+}
+
+.popover-otsikko {
+    margin-top: 0;
+    color: #1f3d2b;
+}
+
+.popover-kappale-alku {
+    margin-top: 0;
+}
+
+.popover-kappale-vali {
+    margin-bottom: 12px;
+}
+
+.tumma-painike {
+    background-color: #1f3d2b;
+    color: #f7f3e8;
+    padding: 8px 14px;
+    border: none;
+    border-radius: 4px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.lomake-laheta {
+    padding: 12px 20px;
+    font-size: 1rem;
+}
+
+.lomake-kortti {
+    background-color: #ffffff;
+    border: 1px solid #c8902e;
+    padding: 25px;
+    border-radius: 6px;
+    margin-top: 15px;
+}
+
+.varauslomake-rakenne {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.lomake-otsikko {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 5px;
+    color: #1f3d2b;
+}
+
+.lomake-kentta {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #c8902e;
+    border-radius: 4px;
+    box-sizing: border-box;
+}
+
+.lomake-valinta {
+    background-color: #ffffff;
+    color: #1f3d2b;
+}
+
+.virhe-teksti {
+    margin: 5px 0 0 0;
+    font-weight: bold;
+    color: #7a2e00;
+}
+
+.lomake-tila-teksti {
+    margin: 5px 0 0 0;
+    font-weight: bold;
+}
+
+.tallennetut-osio {
+    margin-top: 35px;
+}
+
+.tallennetut-kortti {
+    background-color: #ffffff;
+    border: 1px solid #c8902e;
+    padding: 20px;
+    border-radius: 6px;
+}
+
+.tallennetut-lista {
+    line-height: 1.7;
+    margin-top: 0;
+}
+
+.yhteystiedot-osio {
+    margin-top: 40px;
+}
