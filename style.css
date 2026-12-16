@@ -22,6 +22,15 @@
     --spacing-xl: 40px;
 }
 
+/* Dark mode -tokenit (light mode pysyy oletuksena ennallaan) */
+:root[data-theme="dark"] {
+    --color-bg-light: #18261e;
+    --color-bg-warm: #101914;
+    --color-ink-dark: #f2efe6;
+    --color-ink-error: #ffb48a;
+    --color-accent-gold: #d99b38;
+}
+
 /* Yleiset tyylit */
 body {
     background-color: var(--color-bg-warm);
@@ -59,6 +68,7 @@ nav ul {
     margin: 0;
     display: flex;
     justify-content: center;
+    align-items: center;
     gap: 25px;
     flex-wrap: wrap;
 }
@@ -74,6 +84,24 @@ nav a {
 
 nav a:hover {
     background-color: var(--color-accent-gold);
+    color: var(--color-ink-dark);
+}
+
+/* Dark mode -kytkinpainike */
+.teema-painike {
+    background-color: var(--color-bg-light);
+    color: var(--color-ink-dark);
+    border: 1px solid var(--color-accent-gold);
+    border-radius: 4px;
+    padding: var(--spacing-sm) 12px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+:root[data-theme="dark"] input,
+:root[data-theme="dark"] select,
+:root[data-theme="dark"] textarea {
+    background-color: var(--color-bg-light);
     color: var(--color-ink-dark);
 }
 
