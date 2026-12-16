@@ -24,6 +24,38 @@ document.addEventListener("DOMContentLoaded", () => {
         return new Promise((resolve) => setTimeout(resolve, ms));
     }
 
+    const TEEMA_AVAIN = "rantasaunat-teema";
+
+function asetaTeema(teema) {
+    const onTumma = teema === "dark";
+    if (onTumma) {
+        document.documentElement.setAttribute("data-theme", "dark");
+    } else {
+        document.documentElement.removeAttribute("data-theme");
+    }
+
+    localStorage.setItem(TEEMA_AVAIN, onTumma ? "dark" : "light");
+
+    const nappi = document.getElementById("teema-nappi");
+    if (nappi) {
+        nappi.setAttribute("aria-pressed", String(onTumma));
+        nappi.textContent = onTumma ? "Vaalea tila" : "Tumma tila";
+    }
+}
+
+const tallennettuTeema = localStorage.getItem(TEEMA_AVAIN) || "light";
+asetaTeema(tallennettuTeema);
+
+document.addEventListener("DOMContentLoaded", () => {
+    const nappi = document.getElementById("teema-nappi");
+    if (nappi) {
+        nappi.addEventListener("click", () => {
+            const nykyinenOnTumma = document.documentElement.getAttribute("data-theme") === "dark";
+            asetaTeema(nykyinenOnTumma ? "light" : "dark");
+        });
+    }
+});
+
     // Hakee JSON-datan ja käsittelee 429 (Too Many Requests): odottaa -> yrittää uudelleen -> luovuttaa
     async function haeJsonTurvallisesti(url, maxYrityksia = 3) {
         let viiveMs = 1000;
