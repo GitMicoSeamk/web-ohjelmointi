@@ -189,3 +189,88 @@ nav a:hover {
     margin-top: 8px;
     color: #1f3d2b;
 }
+/* listing.html -suodatinpalkki ja vapaat illat */
+.suodatin-palkki {
+    background-color: #ffffff;
+    border: 1px solid #c8902e;
+    padding: 15px;
+    border-radius: 6px;
+    margin-bottom: 15px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    align-items: end;
+}
+
+.suodatin-kentta-haku {
+    flex: 1 1 200px;
+}
+
+.suodatin-kentta-koko {
+    flex: 1 1 160px;
+}
+
+.suodatin-kentta-lajittelu {
+    flex: 1 1 180px;
+}
+
+.suodatin-otsikko {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.suodatin-syote,
+.suodatin-valinta {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #c8902e;
+    border-radius: 4px;
+    box-sizing: border-box;
+}
+
+.suodatin-valinta {
+    background-color: #ffffff;
+    color: #1f3d2b;
+}
+
+.nollaa-painike {
+    background-color: #1f3d2b;
+    color: #f7f3e8;
+    padding: 9px 14px;
+    border: none;
+    border-radius: 4px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.tilarivi-teksti {
+    font-weight: bold;
+    margin: 10px 0 20px 0;
+}
+
+.vapaat-illat-osio {
+    margin-top: 40px;
+}
+
+.vapaat-illat-kortti {
+    background-color: #ffffff;
+    border: 1px solid #c8902e;
+    padding: 20px;
+    border-radius: 6px;
+    margin-top: 15px;
+}
+
+.vapaat-illat-otsikko {
+    margin-top: 0;
+    color: #1f3d2b;
+}
+
+.vapaat-illat-lista {
+    line-height: 1.8;
+}
+
+.vapaat-illat-cta {
+    margin-bottom: 0;
+    font-size: 0.95rem;
+}
