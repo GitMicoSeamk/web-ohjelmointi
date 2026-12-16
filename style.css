@@ -172,7 +172,10 @@ nav a:hover {
 }
 
 .rantamaisema-kuva {
-    max-width: 100%;
+    display: block;
+    margin: 0 auto;
+    max-width: 600px;
+    width: 100%;
     height: auto;
     border-radius: 6px;
     border: 1px solid #c8902e;
