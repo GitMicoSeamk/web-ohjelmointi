@@ -106,6 +106,7 @@ document.addEventListener("DOMContentLoaded", () => {
         ? Array.from(saunaLista.querySelectorAll(".laatikko"))
         : [];
     let virheTaiLatausViesti = "";
+    let apiVirheTilassa = false;
 
     function paivitaSuodatettuNaytto() {
         if (!saunaLista) return;
@@ -150,7 +151,10 @@ document.addEventListener("DOMContentLoaded", () => {
         });
 
         if (tilarivi) {
-            if (virheTaiLatausViesti && kaikkiKortit.length === 0) {
+            if (apiVirheTilassa) {
+                tilarivi.textContent =
+                    virheTaiLatausViesti || "Rajapinta ei ole juuri nyt käytettävissä (HTTP 500).";
+            } else if (virheTaiLatausViesti && kaikkiKortit.length === 0) {
                 tilarivi.textContent = virheTaiLatausViesti;
             } else if (kaikkiKortit.length === 0) {
                 tilarivi.textContent = "Ei näytettäviä kohteita.";
@@ -217,6 +221,7 @@ document.addEventListener("DOMContentLoaded", () => {
     async function lataaKohteet(url, lisaaOlemassaOleviin = false) {
         if (!saunaLista) return;
 
+        apiVirheTilassa = false;
         virheTaiLatausViesti = "Ladataan...";
         if (tilarivi) {
             tilarivi.textContent = virheTaiLatausViesti;
@@ -233,6 +238,7 @@ document.addEventListener("DOMContentLoaded", () => {
                   ? data.items
                   : [];
 
+            apiVirheTilassa = false;
             seuraavaItemsUrl = muodostaSeuraavaUrl(data && data.next);
 
             kaikkiKohteetData = lisaaOlemassaOleviin
@@ -245,17 +251,24 @@ document.addEventListener("DOMContentLoaded", () => {
                 naytaLisaaNappi.hidden = !seuraavaItemsUrl;
             }
         } catch (virhe) {
+            apiVirheTilassa = true;
+            const viesti = siistiTeksti(
+                virhe && virhe.message,
+                "Rajapinta ei ole juuri nyt käytettävissä (HTTP 500)."
+            );
+            virheTaiLatausViesti = viesti;
+
             if (!lisaaOlemassaOleviin) {
+                kaikkiKohteetData = [];
                 saunaLista.textContent = "";
-                alunperinHtmlssaOlleetKortit.forEach((kortti) => {
-                    saunaLista.appendChild(kortti);
-                });
+                const virheKortti = document.createElement("p");
+                virheKortti.className = "virhe-teksti";
+                virheKortti.textContent = viesti;
+                saunaLista.appendChild(virheKortti);
             }
-            virheTaiLatausViesti = siistiTeksti(virhe && virhe.message, "Tietojen haku epäonnistui.");
-            if (kaikkiKohteetData.length > 0 || alunperinHtmlssaOlleetKortit.length > 0) {
-                paivitaSuodatettuNaytto();
-            } else if (tilarivi) {
-                tilarivi.textContent = virheTaiLatausViesti;
+
+            if (tilarivi) {
+                tilarivi.textContent = viesti;
             }
         }
     }
