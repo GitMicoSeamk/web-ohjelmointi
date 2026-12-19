@@ -522,3 +522,14 @@ nav a:hover {
     background-color: #2f4236;
     color: #ffffff;
 }
+/* Tumman tilan linkit (esim. .dark-mode, body.dark tai [data-theme="dark"]) */
+:is(.dark, .dark-mode, [data-theme="dark"]) a,
+:is(.dark, .dark-mode, [data-theme="dark"]) .site-footer a,
+:is(.dark, .dark-mode, [data-theme="dark"]) nav a {
+    color: #93c5fd;
+    text-decoration: underline;
+}
+
+:is(.dark, .dark-mode, [data-theme="dark"]) a:visited {
+    color: #c4b5fd;
+}
