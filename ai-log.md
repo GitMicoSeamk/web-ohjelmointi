@@ -5,3 +5,4 @@ E4: Joutui käyttämään melko paljon koodin avustuksessa, sillä aihe oli uusi
 E5: ohjelmoinnin avustamiseen käytetty.
 E6: Ohjeiden selventämiseen.
 live: ohjelmoinnin avustuksessa käytetty
+final: tekoälyä käytetty handover.md:n kirjoittamisen avustamisessa.
