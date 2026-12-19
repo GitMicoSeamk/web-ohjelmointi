@@ -490,3 +490,19 @@ nav a:hover {
     outline-offset: 3px;
     border-radius: 4px;
 }
+/* 1. Yläpalkin slogan (.tagline) tummanvihreällä taustalla */
+.site-header .tagline {
+    color: #e6f0e8;
+}
+
+/* 2. Uutiskorttien "Luettu"-painikkeet (.uutinen-nappi) */
+.uutinen-nappi {
+    background-color: #3d5245;
+    color: #ffffff;
+}
+
+/* 3. Alatunnisteen sähköpostilinkki tummanvihreällä taustalla */
+.site-footer a {
+    color: #f4d58d;
+    text-decoration: underline;
+}
