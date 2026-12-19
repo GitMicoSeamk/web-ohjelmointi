@@ -53,6 +53,19 @@ document.addEventListener("DOMContentLoaded", () => {
         return new Promise((resolve) => setTimeout(resolve, ms));
     }
 
+    function laskeRetryAfterMs(headerArvo, oletusMs) {
+        if (!headerArvo) return oletusMs;
+        const sekunnit = Number(headerArvo);
+        if (Number.isFinite(sekunnit) && sekunnit >= 0) {
+            return Math.min(sekunnit * 1000, 10000);
+        }
+        const paivaMs = Date.parse(headerArvo);
+        if (Number.isFinite(paivaMs)) {
+            return Math.min(Math.max(paivaMs - Date.now(), 0), 10000);
+        }
+        return oletusMs;
+    }
+
     // Hakee JSON-datan ja käsittelee 429 (Too Many Requests): odottaa -> yrittää uudelleen -> luovuttaa
     async function haeJsonTurvallisesti(url, maxYrityksia = 3) {
         let viiveMs = 1000;
@@ -62,11 +75,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (vastaus.status === 429) {
                 if (yritys === maxYrityksia) {
-                    throw new Error("Palvelin on ruuhkautunut (429). Yritä myöhemmin uudelleen.");
+                    throw new Error(
+                        "Palvelin on ruuhkautunut (HTTP 429). Yritä hetken kuluttua uudelleen."
+                    );
                 }
-                const retryAfter = Number(vastaus.headers.get("Retry-After"));
-                const odotusAika =
-                    Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter * 1000 : viiveMs;
+                const retryAfter = vastaus.headers.get("Retry-After");
+                const odotusAika = laskeRetryAfterMs(retryAfter, viiveMs);
                 await odota(odotusAika);
                 viiveMs *= 2;
                 continue;
@@ -102,14 +116,42 @@ document.addEventListener("DOMContentLoaded", () => {
 
     let seuraavaItemsUrl = null;
     let kaikkiKohteetData = [];
-    const alunperinHtmlssaOlleetKortit = saunaLista
-        ? Array.from(saunaLista.querySelectorAll(".laatikko"))
-        : [];
     let virheTaiLatausViesti = "";
     let apiVirheTilassa = false;
 
+    function asetaVirheNaytto(viesti) {
+        apiVirheTilassa = true;
+        virheTaiLatausViesti = viesti;
+
+        if (tilarivi) {
+            tilarivi.textContent = viesti;
+            tilarivi.hidden = false;
+        }
+
+        if (saunaLista) {
+            saunaLista.textContent = "";
+            const p = document.createElement("p");
+            p.className = "virhe-teksti";
+            p.setAttribute("role", "alert");
+            p.textContent = viesti;
+            saunaLista.appendChild(p);
+        }
+
+        if (naytaLisaaNappi) {
+            naytaLisaaNappi.hidden = true;
+        }
+    }
+
     function paivitaSuodatettuNaytto() {
         if (!saunaLista) return;
+
+        if (apiVirheTilassa) {
+            if (tilarivi) {
+                tilarivi.textContent =
+                    virheTaiLatausViesti || "Rajapinta ei ole juuri nyt käytettävissä.";
+            }
+            return;
+        }
 
         const kaikkiKortit = Array.from(saunaLista.querySelectorAll(".laatikko"));
         const hakusana = hakuKentta ? hakuKentta.value.trim().toLowerCase() : "";
@@ -151,10 +193,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
 
         if (tilarivi) {
-            if (apiVirheTilassa) {
-                tilarivi.textContent =
-                    virheTaiLatausViesti || "Rajapinta ei ole juuri nyt käytettävissä (HTTP 500).";
-            } else if (virheTaiLatausViesti && kaikkiKortit.length === 0) {
+            if (virheTaiLatausViesti && kaikkiKortit.length === 0) {
                 tilarivi.textContent = virheTaiLatausViesti;
             } else if (kaikkiKortit.length === 0) {
                 tilarivi.textContent = "Ei näytettäviä kohteita.";
@@ -251,25 +290,14 @@ document.addEventListener("DOMContentLoaded", () => {
                 naytaLisaaNappi.hidden = !seuraavaItemsUrl;
             }
         } catch (virhe) {
-            apiVirheTilassa = true;
             const viesti = siistiTeksti(
                 virhe && virhe.message,
-                "Rajapinta ei ole juuri nyt käytettävissä (HTTP 500)."
+                "Rajapinta ei ole juuri nyt käytettävissä. Yritä myöhemmin uudelleen."
             );
-            virheTaiLatausViesti = viesti;
-
             if (!lisaaOlemassaOleviin) {
                 kaikkiKohteetData = [];
-                saunaLista.textContent = "";
-                const virheKortti = document.createElement("p");
-                virheKortti.className = "virhe-teksti";
-                virheKortti.textContent = viesti;
-                saunaLista.appendChild(virheKortti);
             }
-
-            if (tilarivi) {
-                tilarivi.textContent = viesti;
-            }
+            asetaVirheNaytto(viesti);
         }
     }
 
@@ -314,22 +342,26 @@ document.addEventListener("DOMContentLoaded", () => {
         try {
             const url = `${KANTA_URL}/customer?customer=${encodeURIComponent(ASIAKASNUMERO)}&${KIELI_PARAM}`;
             const data = await haeJsonTurvallisesti(url);
+            const asiakas = data && data.customer ? data.customer : data;
 
             customerContainer.textContent = "";
             const otsikko = document.createElement("h3");
-            otsikko.textContent = siistiTeksti(data.name || data.nimi, "Kuivasjärven Rantasaunat");
+            otsikko.textContent = siistiTeksti(asiakas.name || asiakas.nimi, "Kuivasjärven Rantasaunat");
 
             const aukiolo = document.createElement("p");
             aukiolo.textContent = siistiTeksti(
-                data.openingHours || data.aukioloajat,
+                asiakas.openingHours || asiakas.opening_hours || asiakas.aukioloajat,
                 "Aukioloajat päivitetään pian."
             );
 
             customerContainer.append(otsikko, aukiolo);
-        } catch {
+        } catch (virhe) {
             customerContainer.textContent = "";
             const virheKappale = document.createElement("p");
-            virheKappale.textContent = "Asiakastietoja ei saatu haettua juuri nyt.";
+            virheKappale.textContent = siistiTeksti(
+                virhe && virhe.message,
+                "Asiakastietoja ei saatu haettua juuri nyt."
+            );
             customerContainer.appendChild(virheKappale);
         }
     }
@@ -472,9 +504,12 @@ document.addEventListener("DOMContentLoaded", () => {
                 throw new Error("Tuntematon rajapintamuoto");
             }
             renderoiUutiset(lista);
-        } catch {
+        } catch (virhe) {
             newsContainer.textContent = "";
-            uutisetTila.textContent = "Uutisia ei ole saatavilla juuri nyt.";
+            uutisetTila.textContent = siistiTeksti(
+                virhe && virhe.message,
+                "Uutisia ei ole saatavilla juuri nyt."
+            );
         }
     }
 
