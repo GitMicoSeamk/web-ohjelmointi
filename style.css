@@ -23,6 +23,14 @@
 }
 
 /* Dark mode -tokenit (light mode pysyy oletuksena ennallaan) */
+:root[data-theme="dark"] {
+    --color-bg-light: #18261e;
+    --color-bg-warm: #101914;
+    --color-ink-dark: #f2efe6;
+    --color-ink-error: #ffb48a;
+    --color-accent-gold: #d99b38;
+}
+
 /* Tumman tilan yläpalkki ja navigaatio */
 :root[data-theme="dark"] .site-header {
     background-color: #16241c;
@@ -122,9 +130,9 @@ nav a:hover {
 
 /* Sivun banneri */
 .page-banner {
-    background-color: var(--color-ink-dark);
-    color: var(--color-bg-warm);
-    background-image: linear-gradient(rgba(31, 61, 43, 0.8), rgba(31, 61, 43, 0.8)), url('images/rantamaisema.jpg');
+    background-color: #1f3d2b;
+    color: #f7f3e8;
+    background-image: linear-gradient(rgba(22, 36, 28, 0.82), rgba(22, 36, 28, 0.82)), url('images/rantamaisema.jpg');
     background-size: cover;
     background-position: center;
     padding: var(--spacing-xl) var(--spacing-lg);
@@ -182,10 +190,15 @@ nav a:hover {
 .site-footer {
     text-align: center;
     padding: 25px;
-    background-color: var(--color-ink-dark);
-    color: var(--color-bg-warm);
+    background-color: #16241c;
+    color: var(--color-ink-dark);
     margin-top: 50px;
     border-top: 4px solid var(--color-accent-gold);
+}
+
+:root:not([data-theme="dark"]) .site-footer {
+    background-color: #1f3d2b;
+    color: #f7f3e8;
 }
 
 .site-footer a {
