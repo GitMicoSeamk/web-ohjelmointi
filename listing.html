@@ -9,12 +9,11 @@
 </head>
 <body>
 
-    
     <!-- YLÄPALKKI JA NAVIGAATIO -->
     <header class="site-header">
         <button type="button" id="teema-nappi" class="teema-painike" aria-pressed="false">
-    Tumma tila
-</button>
+            Tumma tila
+        </button>
         <div class="header-content">
             <h1>Kuivasjärven Rantasaunat</h1>
             <p class="tagline">Aidot rantalöylyt Seinäjoella</p>
@@ -79,11 +78,14 @@
 
             <!-- Tilarivi, joka kertoo montako näytetään -->
             <p id="tilarivi" aria-live="polite" class="tilarivi-teksti">Näytetään 3 / 3 saunaa</p>
+            <noscript>
+                <p>Haku, suodatus ja ajantasainen rajapintalataus vaativat JavaScriptin. Alla oleva peruslistaus ja vapaat illat näkyvät sellaisenaan.</p>
+            </noscript>
 
             <!-- Saunalaatikot kuvilla -->
             <div class="laatikot" id="sauna-lista">
                 <article class="laatikko" data-hinta-arki="180" data-koko="15">
-                    <img src="images/savusauna.jpg" alt="Tunnelmallinen savusauna pimeässä illassa Kuivasjärven rannalla" class="laatikko-kuva">
+                    <img src="images/savusauna.jpg" alt="Tunnelmallinen savusauna pimeässä illassa Kuivasjärven rannalla" class="laatikko-kuva" width="600" height="338" loading="lazy">
                     <h3>Savusauna</h3>
                     <p><strong>Koko:</strong> Max. 15 henkeä</p>
                     <p><strong>Hinta:</strong> Arkisin 180 € / ilta | Viikonloppuisin 250 € / ilta</p>
@@ -91,7 +93,7 @@
                 </article>
 
                 <article class="laatikko" data-hinta-arki="120" data-koko="10">
-                    <img src="images/rantasauna.jpg" alt="Puulämmitteinen rantasauna ja laituri" class="laatikko-kuva">
+                    <img src="images/rantasauna.jpg" alt="Puulämmitteinen rantasauna ja laituri" class="laatikko-kuva" width="600" height="338" loading="lazy">
                     <h3>Puulämmitteinen rantasauna</h3>
                     <p><strong>Koko:</strong> Max. 10 henkeä</p>
                     <p><strong>Hinta:</strong> Arkisin 120 € / ilta | Viikonloppuisin 160 € / ilta</p>
@@ -99,7 +101,7 @@
                 </article>
 
                 <article class="laatikko" data-hinta-arki="80" data-koko="5">
-                    <img src="images/mokkalassa.jpg" alt="Pieni mökkisauna metsän reunassa" class="laatikko-kuva">
+                    <img src="images/mokkalassa.jpg" alt="Pieni mökkisauna metsän reunassa" class="laatikko-kuva" width="600" height="338" loading="lazy">
                     <h3>Pieni mökkisauna</h3>
                     <p><strong>Koko:</strong> Max. 5 henkeä</p>
                     <p><strong>Hinta:</strong> Arkisin 80 € / ilta | Viikonloppuisin 110 € / ilta</p>
@@ -128,7 +130,7 @@
             </div>
         </section>
     </main>
- 
+
     <!-- ALAPALKKI -->
     <footer class="site-footer">
         <p>&copy; 2026 Kuivasjärven Rantasaunat | Seinäjoki</p>
