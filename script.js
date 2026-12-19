@@ -487,6 +487,29 @@ document.addEventListener("DOMContentLoaded", () => {
         const listaElementti = document.getElementById("tallennetut-pyynnot");
         const tyhjennaNappi = document.getElementById("tyhjenna-pyynnot");
 
+        const kentatJaVirheet = [
+            { input: nimiInput, virhe: virheNimi },
+            { input: puhelinInput, virhe: virhePuhelin },
+            { input: saunaSelect, virhe: virheSauna },
+            { input: iltaInput, virhe: virheIlta }
+        ];
+
+        function asetaKentanVirhe(input, virheElementti, viesti) {
+            if (virheElementti) {
+                virheElementti.textContent = viesti;
+            }
+            if (input) {
+                if (viesti) {
+                    input.setAttribute("aria-invalid", "true");
+                    if (virheElementti && virheElementti.id) {
+                        input.setAttribute("aria-describedby", virheElementti.id);
+                    }
+                } else {
+                    input.removeAttribute("aria-invalid");
+                }
+            }
+        }
+
         function haePyynnot() {
             try {
                 const raaka = localStorage.getItem(tallennusAvain);
@@ -526,10 +549,9 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         function tyhjennaVirheet() {
-            if (virheNimi) virheNimi.textContent = "";
-            if (virhePuhelin) virhePuhelin.textContent = "";
-            if (virheSauna) virheSauna.textContent = "";
-            if (virheIlta) virheIlta.textContent = "";
+            kentatJaVirheet.forEach(({ input, virhe }) => {
+                asetaKentanVirhe(input, virhe, "");
+            });
             if (lomakeTila) lomakeTila.textContent = "";
         }
 
@@ -547,24 +569,26 @@ document.addEventListener("DOMContentLoaded", () => {
             let ensimmainenVirheKentta = null;
 
             if (nimi.length < 2) {
-                if (virheNimi) virheNimi.textContent = "Syötä nimesi (vähintään 2 merkkiä).";
+                asetaKentanVirhe(nimiInput, virheNimi, "Syötä nimesi (vähintään 2 merkkiä).");
                 ensimmainenVirheKentta = ensimmainenVirheKentta || nimiInput;
             }
 
             if (puhelinNumerot.length < 7) {
-                if (virhePuhelin) {
-                    virhePuhelin.textContent = "Syötä kelvollinen puhelinnumero (vähintään 7 numeroa).";
-                }
+                asetaKentanVirhe(
+                    puhelinInput,
+                    virhePuhelin,
+                    "Syötä kelvollinen puhelinnumero (vähintään 7 numeroa)."
+                );
                 ensimmainenVirheKentta = ensimmainenVirheKentta || puhelinInput;
             }
 
             if (!sauna) {
-                if (virheSauna) virheSauna.textContent = "Valitse listalta sauna.";
+                asetaKentanVirhe(saunaSelect, virheSauna, "Valitse listalta sauna.");
                 ensimmainenVirheKentta = ensimmainenVirheKentta || saunaSelect;
             }
 
             if (!ilta) {
-                if (virheIlta) virheIlta.textContent = "Valitse ilta päivämääräkentästä.";
+                asetaKentanVirhe(iltaInput, virheIlta, "Valitse ilta päivämääräkentästä.");
                 ensimmainenVirheKentta = ensimmainenVirheKentta || iltaInput;
             }
 

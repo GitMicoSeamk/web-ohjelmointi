@@ -64,19 +64,19 @@
 
                     <div>
                         <label for="nimi" class="lomake-otsikko">Nimi:</label>
-                        <input type="text" id="nimi" name="nimi" placeholder="Etunimi Sukunimi" class="lomake-kentta">
+                        <input type="text" id="nimi" name="nimi" placeholder="Etunimi Sukunimi" aria-describedby="virhe-nimi" class="lomake-kentta">
                         <p id="virhe-nimi" role="alert" class="virhe-teksti"></p>
                     </div>
 
                     <div>
                         <label for="puhelin" class="lomake-otsikko">Puhelinnumero (vahvistusta varten):</label>
-                        <input type="tel" id="puhelin" name="puhelin" placeholder="040 1234567" class="lomake-kentta">
+                        <input type="tel" id="puhelin" name="puhelin" placeholder="040 1234567" aria-describedby="virhe-puhelin" class="lomake-kentta">
                         <p id="virhe-puhelin" role="alert" class="virhe-teksti"></p>
                     </div>
 
                     <div>
                         <label for="sauna" class="lomake-otsikko">Valitse sauna:</label>
-                        <select id="sauna" name="sauna" class="lomake-kentta lomake-valinta">
+                        <select id="sauna" name="sauna" aria-describedby="virhe-sauna" class="lomake-kentta lomake-valinta">
                             <option value="">-- Valitse vaihtoehto --</option>
                             <option value="Savusauna">Savusauna (Max. 15 hlö)</option>
                             <option value="Puulämmitteinen rantasauna">Puulämmitteinen rantasauna (Max. 10 hlö)</option>
@@ -87,7 +87,7 @@
 
                     <div>
                         <label for="ilta" class="lomake-otsikko">Valitse ilta (tarkista vapaat ajat Saunat-sivulta):</label>
-                        <input type="date" id="ilta" name="ilta" class="lomake-kentta">
+                        <input type="date" id="ilta" name="ilta" aria-describedby="virhe-ilta" class="lomake-kentta">
                         <p id="virhe-ilta" role="alert" class="virhe-teksti"></p>
                     </div>
 
