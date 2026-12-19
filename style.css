@@ -506,3 +506,19 @@ nav a:hover {
     color: #f4d58d;
     text-decoration: underline;
 }
+/* Uutiskorttien otsikot */
+#news .laatikko h3,
+.uutinen-otsikko {
+    color: #1f3326;
+}
+
+/* "Luettu"-napin kaikki tilat (myös jos JS vaihtaa luokan tai tilan) */
+.uutinen-nappi,
+.uutinen-nappi.luettu,
+.uutinen-nappi[aria-pressed="true"],
+.uutinen-nappi:disabled,
+.uutinen-nappi:hover,
+.uutinen-nappi:focus-visible {
+    background-color: #2f4236;
+    color: #ffffff;
+}
